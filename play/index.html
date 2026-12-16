@@ -514,7 +514,7 @@ function begin(){
   var D=window.DeviceOrientationEvent;
   if(D&&typeof D.requestPermission==='function'){
     D.requestPermission().then(function(r){if(r==='granted'){listen()}tip('Drag a finger on the water to steer')}).catch(function(){tip('Drag a finger on the water to steer')});
-  }else{ if(D)listen(); tip(touch?'Drag a finger on the water to steer':'Move the mouse or use the arrow keys'); }
+  }else{ if(D)listen(); tip(touch&&!matchMedia('(hover:hover)').matches?'Drag a finger on the water to steer':'Move the mouse, drag a finger or use the arrow keys'); }
   try{fcv.focus()}catch(_){}
 }
 document.getElementById('go').addEventListener('click',begin);
