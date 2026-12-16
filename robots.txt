@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://botetales.com/sitemap.xml
