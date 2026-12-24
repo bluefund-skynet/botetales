@@ -89,8 +89,8 @@ img,video,svg{max-width:100%;display:block}h1,h2,h3{font-family:var(--display);f
     <div>
       <h1><svg class="hat" viewBox="0 0 120 100" aria-hidden="true"><path d="M14 76C20 34 52 8 86 16c16 4 26 18 28 34l-14-6c-8-10-18-8-22 0l12 34z" fill="#e8432e" stroke="#0d2a52" stroke-width="6" stroke-linejoin="round"/><rect x="4" y="68" width="92" height="24" rx="12" fill="#fff" stroke="#0d2a52" stroke-width="6"/><circle cx="108" cy="54" r="11" fill="#fff" stroke="#0d2a52" stroke-width="6"/></svg>Bõte Tales</h1>
       <p class="say">A little Knũ with a big dream. Sing along as Knũ grows into a Bõte, a Yãt and a mighty Tũg.</p>
-      <p class="merry"><svg class="holly" viewBox="0 0 120 70" aria-hidden="true"><path d="M58 40C40 44 22 38 8 22c14-6 30-6 44 4 2-8 2-8 6 14z" fill="#1f7a4d" stroke="#0d2a52" stroke-width="5" stroke-linejoin="round"/><path d="M62 40c18 4 36-2 50-18-14-6-30-6-44 4-2-8-2-8-6 14z" fill="#1f7a4d" stroke="#0d2a52" stroke-width="5" stroke-linejoin="round"/><circle cx="52" cy="48" r="9" fill="#e8432e" stroke="#0d2a52" stroke-width="4"/><circle cx="68" cy="48" r="9" fill="#e8432e" stroke="#0d2a52" stroke-width="4"/><circle cx="60" cy="58" r="9" fill="#e8432e" stroke="#0d2a52" stroke-width="4"/></svg>Merry Christmas, captains! The Knũ storybook opens this week.</p>
-      <p class="go"><a class="btn btn-sun" href="#watch">Start the story</a> <a class="btn btn-red" href="play/">Play: drive Bõte</a> <button type="button" class="btn btn-foam share">Share with a fren</button></p>
+      <p class="merry"><svg class="holly" viewBox="0 0 120 70" aria-hidden="true"><path d="M58 40C40 44 22 38 8 22c14-6 30-6 44 4 2-8 2-8 6 14z" fill="#1f7a4d" stroke="#0d2a52" stroke-width="5" stroke-linejoin="round"/><path d="M62 40c18 4 36-2 50-18-14-6-30-6-44 4-2-8-2-8-6 14z" fill="#1f7a4d" stroke="#0d2a52" stroke-width="5" stroke-linejoin="round"/><circle cx="52" cy="48" r="9" fill="#e8432e" stroke="#0d2a52" stroke-width="4"/><circle cx="68" cy="48" r="9" fill="#e8432e" stroke="#0d2a52" stroke-width="4"/><circle cx="60" cy="58" r="9" fill="#e8432e" stroke="#0d2a52" stroke-width="4"/></svg>Merry Christmas, captains! The <a href="cup/" style="color:inherit">Captain's Cup</a> starts December 26.</p>
+      <p class="go"><a class="btn btn-sun" href="#watch">Start the story</a> <a class="btn btn-red" href="#play">Play: drive Bõte</a> <button type="button" class="btn btn-foam share">Share with a fren</button></p>
     </div>
     <div class="cards">
       <figure><img src="img/crew-knu.jpg" alt="Knũ, a smiling little canoe holding a golden paddle" width="640" height="800"><figcaption>Knũ</figcaption></figure>
@@ -186,11 +186,28 @@ section{padding:54px 0}
   </div>
 </section>
 
+<style>
+.dock{position:relative;border:7px solid var(--navy);border-radius:28px;overflow:hidden;background:var(--navy);box-shadow:0 10px 0 var(--sun);width:min(100%,430px);height:min(760px,84svh);margin-inline:auto}
+.dock iframe{width:100%;height:100%;border:0;display:block}
+.dock button.load{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;cursor:pointer;background:var(--navy)}
+.dock button.load img{width:100%;height:100%;object-fit:cover}
+.dock button.load span{position:absolute;left:50%;bottom:34px;translate:-50% 0;white-space:nowrap}
+.cupgrid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:34px;align-items:center}
+.cupgrid h3{font-size:1.9rem;color:var(--buoy);margin-bottom:10px}.cupgrid p+p{margin-top:12px}
+@media (max-width:760px){.cupgrid{grid-template-columns:1fr}}
+</style>
 <section id="play" style="padding-top:10px">
   <div class="wrap">
-    <div class="head"><h2>Drive Bõte!</h2><p>Start as little Knũ and grab every booster in 15 seconds to grow into Bõte, Yãt and mighty Tũg. Tilt your phone or drag a finger to steer, jump the ramps and hit fire turbo.</p></div>
-    <div class="soon"><a href="play/"><img src="img/play-phone.jpg" alt="Bõte the boat racing across the bay with fire turbo, past ramps and boosters" width="360" height="640" loading="lazy"></a><div><p class="soon-k">Beat the clock, grow up!</p><p class="soon-t">Works on phones, tablets and laptops. Free, nothing to install.</p><p><a class="btn btn-red" href="play/">Play now</a></p></div></div>
+    <div class="head"><h2>Drive Bõte!</h2><p>Play it right here. Grab every booster before the clock runs out and grow from little Knũ into Bõte, Yãt and mighty Tũg.</p></div>
+    <div class="cupgrid">
+      <div class="dock" id="dock"><button type="button" class="load" aria-label="Start the Drive Bõte game"><img src="img/play-phone.jpg" alt="" width="360" height="640" loading="lazy"><span class="btn btn-sun">Tap to play</span></button></div>
+      <div><h3>Race for the Captain's Cup</h3>
+        <p>Three hearts, faster every lap. From December 26 to January 3, the highest score becomes a new boat fren in a Bõte Tales cartoon.</p>
+        <p>Free, nothing to install. Works on phones, tablets and laptops.</p>
+        <p style="display:flex;flex-wrap:wrap;gap:14px;margin-top:20px"><a class="btn btn-red" href="cup/">See the leaderboard</a> <a class="btn btn-foam" href="play/">Play full screen</a></p></div>
+    </div>
   </div>
+  <script>document.querySelector('#dock .load').addEventListener('click',function(){var f=document.createElement('iframe');f.src='play/?embed=1';f.title='Drive Bõte game';f.allow='accelerometer; gyroscope; web-share; clipboard-write; fullscreen';document.querySelectorAll('video').forEach(function(v){v.pause()});this.replaceWith(f)});</script>
 </section>
 
 <style>
