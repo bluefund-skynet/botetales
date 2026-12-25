@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Captain's Cup: Bõte Tales high score contest (Bote Tales)</title>
-<meta name="description" content="Race Bõte for the highest score, December 26 to January 3. Free to play and enter. The winning captain becomes a new boat fren in a Bõte Tales cartoon.">
+<meta name="description" content="Race Bõte for the highest score, December 26 to January 3. Free to play. The winning captain designs their own Bõte character with the Bõte Tales design team and joins the journey.">
 <link rel="canonical" href="https://botetales.com/cup/">
 <meta name="theme-color" content="#123a6b">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Bõte Tales"><meta property="og:url" content="https://botetales.com/cup/">
-<meta property="og:title" content="The Captain's Cup: can you top the leaderboard?"><meta property="og:description" content="Free boat game. Highest score becomes a new boat fren in a Bõte Tales cartoon. December 26 to January 3."><meta property="og:image" content="https://botetales.com/img/play.jpg">
+<meta property="og:title" content="The Captain's Cup: can you top the leaderboard?"><meta property="og:description" content="Free boat game with a live scoreboard. Win and design your own Bõte character. December 26 to January 3."><meta property="og:image" content="https://botetales.com/img/play.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +25,7 @@ img,svg{max-width:100%;display:block}h1,h2,h3{font-family:var(--display);font-we
 .top .home{color:var(--foam);font-weight:900}
 .grid{display:grid;grid-template-columns:1.3fr .7fr;gap:30px;align-items:center;padding:20px 0 26px}
 .top h1{font-size:clamp(2.7rem,11vw,5.2rem);color:var(--sun);-webkit-text-stroke:5px var(--navy);paint-order:stroke fill;text-shadow:0 7px 0 var(--navy);rotate:-2deg;margin:6px 0 18px}
-.top .lead{font-size:1.25rem;font-weight:700;max-width:30ch}
+.top .lead{font-size:1.2rem;font-weight:700;max-width:34ch}
 .when{font-weight:900;color:var(--sun);margin:14px 0 20px}
 .pic{border:6px solid #fff;border-radius:22px;rotate:3deg;width:100%;height:auto}
 .wave{width:100%;height:40px;fill:var(--foam);display:block}
@@ -33,7 +33,8 @@ section{padding:34px 0}h2{font-size:clamp(1.8rem,6vw,2.6rem);margin-bottom:14px}
 .steps{margin:0;padding-left:1.5em;display:grid;gap:12px}.steps li::marker{font:400 1.2rem var(--display);color:var(--buoy)}.steps b{font-weight:900}
 .board{list-style:none;margin:0;padding:0;border-top:4px solid var(--navy)}
 .board li{display:grid;grid-template-columns:2.4em 1fr auto;gap:10px;align-items:baseline;padding:13px 4px;border-bottom:2px solid rgba(13,42,82,.2);font-weight:900}
-.board li i{font:400 1.3rem var(--display);color:var(--buoy)}.board li b{font:400 1.2rem var(--display);font-variant-numeric:tabular-nums}
+.board li i{font:400 1.3rem var(--display);color:var(--buoy);font-style:normal}.board li.me{background:#ffeeb0}.board li.none{display:block;font-weight:700}
+.live{font:900 .8rem/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--buoy);border-radius:999px;padding:5px 10px;vertical-align:middle;margin-left:8px}.board li b{font:400 1.2rem var(--display);font-variant-numeric:tabular-nums}
 .note{font-size:.95rem;margin-top:12px}
 .rules{font-size:1rem;max-width:68ch}.rules h3{font-size:1.15rem;margin:20px 0 4px}
 footer{padding:26px 0 40px;font-weight:700}
@@ -45,50 +46,53 @@ footer{padding:26px 0 40px;font-weight:700}
   <a class="home" href="../">Back to Bõte Tales</a>
   <div class="grid"><div>
     <h1>The Captain's Cup</h1>
-    <p class="lead">Top the leaderboard and your boat name becomes a new fren in a Bõte Tales cartoon.</p>
-    <p class="when" id="when">December 26, 10 am to January 3, 11:59 pm ET. Free to enter.</p>
+    <p class="lead">Top the live scoreboard and design your own Bõte character. Work with the Bõte Tales design team, name your vessel and become a part of the journey.</p>
+    <p class="when" id="when">December 26, 10 am to January 3, 11:59 pm ET. Free to play.</p>
     <a class="btn sun" href="../play/">Race for the Cup</a>
   </div><img class="pic" src="../img/crew-tug.jpg" alt="Tũg, the wise old tugboat, at sunrise" width="640" height="800"></div>
 </div><svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30q75-30 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0v30H0z"/></svg></header>
 
 <main class="wrap">
-<section><h2>How to enter</h2>
+<section id="board"><h2>Top 5 captains <span class="live" id="tag"></span></h2><ol class="board" id="list"></ol><p class="note" id="upd"></p></section>
+
+<section><h2>How it works</h2>
 <ol class="steps">
-  <li><b>Race.</b> You get three hearts. Grow from Knũ to Tũg, then go again: every lap is faster and worth more.</li>
-  <li><b>Copy your Captain Code.</b> It appears when the run ends and holds your boat name and score.</li>
-  <li><b>A grown-up comments the code</b> on any Captain's Cup post on Bõte Tales <a href="https://www.instagram.com/botetales/">Instagram</a>, <a href="https://www.tiktok.com/@botentales">TikTok</a> or LinkedIn. Enter as often as you like. Your best score counts.</li>
+  <li><b>Race one run.</b> Grow from Knũ to Bõte, Yãt and Tũg. You get three hearts, and every boat is harder and worth more points.</li>
+  <li><b>Your score goes on the live board by itself,</b> under your boat name. Nothing personal is sent.</li>
+  <li><b>To claim the prize, a grown-up posts your Captain Code</b> as a comment on any Captain's Cup post on Bõte Tales <a href="https://www.instagram.com/botetales/">Instagram</a>, <a href="https://www.tiktok.com/@botentales">TikTok</a> or LinkedIn, or messages it to @botetales. That is how we find the captain behind the boat name.</li>
 </ol>
 <p class="note">Kids play, grown-ups post. Please keep children's names, ages and photos out of the comments. That is why the game hands out boat names.</p></section>
 
-<section id="board"><h2>Leaderboard</h2><ol class="board" id="list"></ol><p class="note" id="upd"></p></section>
+<section><h2>The prize</h2>
+<p><b>Design your own Bõte character.</b> The winning captain works with the Bõte Tales design team to dream up a brand-new vessel, gives it a name, and it sails into the Tales going forward.</p></section>
 
 <section class="rules" id="rules"><h2>Official rules</h2>
 <p>No purchase necessary. A purchase does not improve your chance of winning.</p>
 <h3>Who runs it</h3><p>Bõte Tales, Toronto, Ontario, Canada (the "sponsor"). Questions: message @botetales on Instagram.</p>
 <h3>When</h3><p>Opens December 26, 2026 at 10:00 am ET and closes January 3, 2027 at 11:59 pm ET. The time shown on your comment is the time of your entry.</p>
 <h3>Who can enter</h3><p>Anyone who has reached the age of majority where they live. Children can play, but a parent or guardian has to make the entry. Void where prohibited by law.</p>
-<h3>How the winner is chosen</h3><p>By skill. The highest verified score wins, and chance plays no part in picking the winner. If scores tie, the earlier entry wins. Booster positions vary from run to run, and your odds depend on how well you play and on the scores of the other entrants.</p>
-<h3>Prize</h3><p>There is one prize. The winner's boat name becomes a new boat character in a short Bõte Tales cartoon clip, published on the Bõte Tales channels by January 31, 2027. The prize has no retail value (approximate value: CA$0), can't be exchanged for cash, and is not divided by region.</p>
+<h3>How the winner is chosen</h3><p>By skill. The winner is the highest verified score on the scoreboard at closing time that has been claimed with its Captain Code by an eligible grown-up, as described above. Chance plays no part in picking the winner. If scores tie, the earlier score wins. Booster positions vary from run to run, and your odds depend on how well you play and on the scores of the other entrants. Scores set before the Cup opens are practice and do not count.</p>
+<h3>Prize</h3><p>There is one prize. The winner designs their own Bõte Tales character: they work with the Bõte Tales design team to create a new vessel and give it a name, and it joins the Tales going forward. The design work happens by message or video call in January and February 2027, and the new vessel first appears on the Bõte Tales channels by March 31, 2027. The name and design have to be family-friendly, original (no existing characters, brands or real people) and a fit for the Bõte Tales world, so the design team has the final say. Bõte Tales owns the finished character and may use it in its stories, music, books and products. The winner is credited by first name or boat name if they wish. The prize has no cash value, can't be exchanged or passed on, and is not divided by region.</p>
 <h3>Checking scores</h3><p>Scores must come from normal play of the game at botetales.com/play. We may ask leading entrants for a screen recording of a run, so it is worth recording yours. Edited codes, bots and altered copies of the game are disqualified.</p>
 <h3>Telling the winner</h3><p>We reply to the winning comment by January 6, 2027. If we hear nothing within 7 days, or the score can't be verified, the Cup goes to the next highest score.</p>
-<h3>Privacy</h3><p>The game keeps your boat name and best score on your own device and sends us nothing. We only see what a grown-up chooses to post. The leaderboard shows boat names and scores only.</p>
+<h3>Privacy</h3><p>When a run ends, the game sends one Captain Code to the live scoreboard. The code holds a boat name and a score, and no name, email, photo or location. The scoreboard is carried by the public message service ntfy.sh. Your boat name and best score are also kept on your own device. We only learn who a captain is when a grown-up chooses to post or message the code.</p>
 <h3>Social platforms</h3><p>This contest is in no way sponsored, endorsed or administered by, or associated with, Instagram, TikTok or LinkedIn. By entering, you release each of them from any responsibility for it.</p>
 <h3>Law</h3><p>The contest follows the laws of Ontario and Canada, and nothing here limits rights you have under the law where you live.</p>
 </section></main>
 <footer><div class="wrap"><a class="btn foam" href="../play/">Back to the race</a></div></footer>
+<script src="../board.js"></script>
 <script>
 (function(){
   var o=Date.parse('2026-12-26T10:00:00-05:00'),c=Date.parse('2027-01-03T23:59:59-05:00'),n=Date.now(),w=document.getElementById('when');
   if(n<o)w.textContent='Opens December 26 at 10 am ET. Practise now, it is free!';
   else if(n>c)w.textContent='The Cup is closed. We are checking the scores. You can still race for fun!';
   else{var d=Math.ceil((c-n)/864e5);w.textContent='Open now. '+(d>1?d+' days left':'Last day')+', closes January 3 at 11:59 pm ET.'}
-  var L=document.getElementById('list'),U=document.getElementById('upd');
-  function row(i,name,s){var li=document.createElement('li'),a=document.createElement('i'),b=document.createElement('span'),e=document.createElement('b');a.textContent=i;b.textContent=name;e.textContent=s;li.append(a,b,e);L.appendChild(li)}
-  function empty(){row('1','This spot is yours to take','');U.textContent='Scores go up once entries come in and are checked.'}
-  fetch('../leaderboard.json?'+Math.floor(n/3e5)).then(function(r){return r.json()}).then(function(j){
-    var e=(j.entries||[]).sort(function(x,y){return y.score-x.score}).slice(0,10);if(!e.length)return empty();
-    e.forEach(function(x,i){row(i+1,x.name,Number(x.score).toLocaleString('en'))});U.textContent='Updated '+j.updated;
-  }).catch(empty);
+  var L=document.getElementById('list'),U=document.getElementById('upd'),G=document.getElementById('tag');
+  function show(){
+    BT.render(L,BT.top(5),0);G.textContent=BT.label();
+    U.textContent=BT.phase()==='practice'?'These are practice scores. The board starts fresh when the Cup opens on December 26 at 10 am ET.':BT.phase()==='open'?'New scores appear here as soon as a run ends.':'The Cup is closed. These are the final scores, still to be verified.';
+  }
+  show();BT.load().then(show);BT.live(show);setInterval(function(){BT.load().then(show)},60000);
 })();
 </script>
 </body></html>

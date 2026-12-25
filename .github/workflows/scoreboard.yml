@@ -1,0 +1,39 @@
+name: Scoreboard archive
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      selftest:
+        description: Only test the message service, change nothing
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: scoreboard
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Self-test
+        if: ${{ inputs.selftest }}
+        run: node tools/archive-scores.cjs --selftest
+      - name: Archive scores
+        if: ${{ !inputs.selftest }}
+        run: |
+          node tools/archive-scores.cjs
+          if ! git diff --quiet -- leaderboard.json; then
+            git config user.name "Bote Tales scoreboard"
+            git config user.email "scoreboard@botetales.com"
+            git add leaderboard.json
+            git commit -m "Scoreboard update"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

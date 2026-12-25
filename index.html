@@ -47,6 +47,7 @@ img,video,svg{max-width:100%;display:block}h1,h2,h3{font-family:var(--display);f
 </style>
 </head>
 <body>
+<a class="btn btn-red playfix" href="play/">Play the game</a>
 
 <style>
 .hero{position:relative;background:linear-gradient(var(--sky) 0 62%,var(--water) 62%);padding:64px 0 0;overflow:hidden}
@@ -89,8 +90,8 @@ img,video,svg{max-width:100%;display:block}h1,h2,h3{font-family:var(--display);f
     <div>
       <h1><svg class="hat" viewBox="0 0 120 100" aria-hidden="true"><path d="M14 76C20 34 52 8 86 16c16 4 26 18 28 34l-14-6c-8-10-18-8-22 0l12 34z" fill="#e8432e" stroke="#0d2a52" stroke-width="6" stroke-linejoin="round"/><rect x="4" y="68" width="92" height="24" rx="12" fill="#fff" stroke="#0d2a52" stroke-width="6"/><circle cx="108" cy="54" r="11" fill="#fff" stroke="#0d2a52" stroke-width="6"/></svg>Bõte Tales</h1>
       <p class="say">A little Knũ with a big dream. Sing along as Knũ grows into a Bõte, a Yãt and a mighty Tũg.</p>
-      <p class="merry"><svg class="holly" viewBox="0 0 120 70" aria-hidden="true"><path d="M58 40C40 44 22 38 8 22c14-6 30-6 44 4 2-8 2-8 6 14z" fill="#1f7a4d" stroke="#0d2a52" stroke-width="5" stroke-linejoin="round"/><path d="M62 40c18 4 36-2 50-18-14-6-30-6-44 4-2-8-2-8-6 14z" fill="#1f7a4d" stroke="#0d2a52" stroke-width="5" stroke-linejoin="round"/><circle cx="52" cy="48" r="9" fill="#e8432e" stroke="#0d2a52" stroke-width="4"/><circle cx="68" cy="48" r="9" fill="#e8432e" stroke="#0d2a52" stroke-width="4"/><circle cx="60" cy="58" r="9" fill="#e8432e" stroke="#0d2a52" stroke-width="4"/></svg>Merry Christmas, captains! The <a href="cup/" style="color:inherit">Captain's Cup</a> starts December 26.</p>
-      <p class="go"><a class="btn btn-sun" href="#watch">Start the story</a> <a class="btn btn-red" href="#play">Play: drive Bõte</a> <button type="button" class="btn btn-foam share">Share with a fren</button></p>
+      <p class="merry"><svg class="holly" viewBox="0 0 120 70" aria-hidden="true"><path d="M58 40C40 44 22 38 8 22c14-6 30-6 44 4 2-8 2-8 6 14z" fill="#1f7a4d" stroke="#0d2a52" stroke-width="5" stroke-linejoin="round"/><path d="M62 40c18 4 36-2 50-18-14-6-30-6-44 4-2-8-2-8-6 14z" fill="#1f7a4d" stroke="#0d2a52" stroke-width="5" stroke-linejoin="round"/><circle cx="52" cy="48" r="9" fill="#e8432e" stroke="#0d2a52" stroke-width="4"/><circle cx="68" cy="48" r="9" fill="#e8432e" stroke="#0d2a52" stroke-width="4"/><circle cx="60" cy="58" r="9" fill="#e8432e" stroke="#0d2a52" stroke-width="4"/></svg><span>Merry Christmas, captains! The <a href="cup/" style="color:inherit">Captain's Cup</a> starts December 26.</span></p>
+      <p class="go"><a class="btn btn-sun" href="#watch">Start the story</a> <a class="btn btn-red" href="play/">Play the game</a> <button type="button" class="btn btn-foam share">Share with a fren</button></p>
     </div>
     <div class="cards">
       <figure><img src="img/crew-knu.jpg" alt="Knũ, a smiling little canoe holding a golden paddle" width="640" height="800"><figcaption>Knũ</figcaption></figure>
@@ -195,6 +196,13 @@ section{padding:54px 0}
 .cupgrid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:34px;align-items:center}
 .cupgrid h3{font-size:1.9rem;color:var(--buoy);margin-bottom:10px}.cupgrid p+p{margin-top:12px}
 @media (max-width:760px){.cupgrid{grid-template-columns:1fr}}
+.lb{background:#fff;border:4px solid var(--navy);border-radius:18px;padding:12px 14px 8px;margin-top:16px}
+.lb h4{font:400 1.2rem/1.2 var(--display);margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lb h4 span{font:900 .72rem/1 var(--body);color:var(--buoy);text-transform:uppercase;letter-spacing:.06em}
+.board{list-style:none;margin:0;padding:0}
+.board li{display:grid;grid-template-columns:1.6em 1fr auto;gap:8px;align-items:baseline;padding:7px 2px;border-top:2px solid rgba(13,42,82,.12);font-weight:900}
+.board li:first-child{border-top:0}.board li i{font:400 1.05rem var(--display);font-style:normal;color:var(--buoy)}.board li b{font:400 1.05rem var(--display);font-variant-numeric:tabular-nums}.board li.none{display:block;font-weight:700}
+.playfix[hidden]{display:none}.playfix{position:fixed;top:10px;right:10px;z-index:60;padding:11px 16px;font-size:.92rem;box-shadow:0 4px 0 var(--navy)}
 </style>
 <section id="play" style="padding-top:10px">
   <div class="wrap">
@@ -202,12 +210,14 @@ section{padding:54px 0}
     <div class="cupgrid">
       <div class="dock" id="dock"><button type="button" class="load" aria-label="Start the Drive Bõte game"><img src="img/play-phone.jpg" alt="" width="360" height="640" loading="lazy"><span class="btn btn-sun">Tap to play</span></button></div>
       <div><h3>Race for the Captain's Cup</h3>
-        <p>Three hearts, faster every lap. From December 26 to January 3, the highest score becomes a new boat fren in a Bõte Tales cartoon.</p>
-        <p>Free, nothing to install. Works on phones, tablets and laptops.</p>
-        <p style="display:flex;flex-wrap:wrap;gap:14px;margin-top:20px"><a class="btn btn-red" href="cup/">See the leaderboard</a> <a class="btn btn-foam" href="play/">Play full screen</a></p></div>
+        <p>One run from Knũ to Tũg, three hearts, and every boat is harder. From December 26 to January 3, the top score wins: design your own Bõte character with the Bõte Tales design team, name your vessel and join the journey.</p>
+        <div class="lb"><h4>Top 5 captains <span id="hbTag"></span></h4><ol class="board" id="hb"></ol></div>
+        <p style="display:flex;flex-wrap:wrap;gap:14px;margin-top:20px"><a class="btn btn-red" href="play/">Play the game</a> <a class="btn btn-foam" href="cup/">How to win</a></p></div>
     </div>
   </div>
-  <script>document.querySelector('#dock .load').addEventListener('click',function(){var f=document.createElement('iframe');f.src='play/?embed=1';f.title='Drive Bõte game';f.allow='accelerometer; gyroscope; web-share; clipboard-write; fullscreen';document.querySelectorAll('video').forEach(function(v){v.pause()});this.replaceWith(f)});</script>
+  <script src="board.js"></script>
+  <script>(function(){var o=document.getElementById('hb'),t=document.getElementById('hbTag');function s(){BT.render(o,BT.top(5),0);t.textContent=BT.label()}s();BT.load().then(s);BT.live(s)})();</script>
+  <script>document.querySelector('#dock .load').addEventListener('click',function(){var f=document.createElement('iframe');f.src='play/?embed=1';f.title='Drive Bõte game';f.allow='accelerometer; gyroscope; web-share; clipboard-write; fullscreen';document.querySelectorAll('video').forEach(function(v){v.pause()});document.querySelector('.playfix').hidden=true;this.replaceWith(f)});</script>
 </section>
 
 <style>
