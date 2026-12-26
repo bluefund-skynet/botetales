@@ -131,7 +131,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;color:#fff;z-ind
     <p class="dare" id="dare" hidden></p>
     <p class="cap"><span>You are <b id="capName"></b></span><button type="button" id="capNew">New name</button></p>
     <button class="go" id="go" type="button">Race for the Cup</button>
-    <p class="small" style="margin:12px 0 0">Four rounds against the clock. The fastest captain becomes a character in Bõte Tales, with a custom design and the artistic direction in their hands. <a href="../cup/" target="_top">How to win</a></p>
+    <p class="small" style="margin:12px 0 0">Four rounds against the clock. The fastest captain becomes a character in Bõte Tales, with a custom design and the artistic direction in their hands. Share the game with a fren after your race and 0.10 seconds comes off your time. <a href="../cup/" target="_top">How to win</a></p>
     <div class="lb"><h2>Top 5 captains <span id="lbTag"></span></h2><ol class="board" id="lb1"></ol></div>
     <p class="small" id="lbBeat" style="margin:8px 0 0"></p>
     <ul class="how">
@@ -264,7 +264,7 @@ var chain=[], bubbles=[], DOC={x:0,y:0}, sayN={tug:0,doc:0};
 var TUGSAY=['Mighty!','Lean on me!','Strong!','Steady!'], DOCSAY=['Ribcage!','Armour!','Crib!','Medicine!'];
 try{capId=+(localStorage.getItem('bt_cap')||0)||0}catch(_){}
 function myBest(){var m=BT.mine();cupBest=m&&m.id===capId?m.cs:0}
-function newCap(){capId=1+Math.floor(R()*(NAMES-1));cupBest=0;try{localStorage.setItem('bt_cap',String(capId));localStorage.removeItem('bt_time');localStorage.removeItem('bt_time_t')}catch(_){}}
+function newCap(){capId=1+Math.floor(R()*(NAMES-1));cupBest=0;try{localStorage.setItem('bt_cap',String(capId));localStorage.removeItem('bt_time');localStorage.removeItem('bt_time_t');localStorage.removeItem('bt_share')}catch(_){}}
 if(!(capId>0&&capId<NAMES))newCap();
 myBest();
 function roundTime(){return phase==='cruise'?15:VESSELS[level].time}
@@ -829,6 +829,18 @@ function boards(){
   if(!el('over').hidden)overLine();
 }
 function link(){return 'https://botetales.com/play/?c='+makeCode(capId,finalCs)}
+function hasShare(){var t=0;try{t=+(localStorage.getItem('bt_share')||0)||0}catch(_){}return BT.phase()==='practice'?t>0:t>=BT.OPEN}
+function shareLabel(){return hasShare()?'Dare a fren to beat it':'Dare a fren: 0.10 s off your time'}
+function grantShare(){
+  if(!won||phase!=='over'||hasShare()||BT.phase()==='closed')return;
+  try{localStorage.setItem('bt_share',String(Math.floor(Date.now()/1000)))}catch(_){}
+  var wasBest=finalCs===cupBest;
+  finalCs=Math.max(1,finalCs-10);cupBest=wasBest?finalCs:Math.max(1,cupBest-10);
+  BT.setMine(cupBest);if(!DEMO)BT.post(makeCode(capId,cupBest));else BT.add(makeCode(capId,cupBest),Date.now()/1000);
+  el('ovScore').textContent=fmt(finalCs);el('ovCode').textContent=makeCode(capId,wasBest?finalCs:cupBest);
+  el('ovLive').textContent='Share bonus! 0.10 seconds off. Your best time is now '+fmt(cupBest)+'.';
+  el('ovShare').textContent=shareLabel();cheer();burst(W/2,H*.3,22);card=null;makeCard();boards();
+}
 function celebrate(){
   ledShown=true;var box=el('leader');box.hidden=true;void box.offsetWidth;box.hidden=false;cheer();
   setTimeout(function(){box.hidden=true},3300);
@@ -846,7 +858,7 @@ function overLine(){
   el('ovBest').textContent=s.trim();
 }
 function showOver(){
-  finalCs=won?Math.max(1,Math.round(total*100)):0;
+  finalCs=won?Math.max(1,Math.round(total*100)-(hasShare()?10:0)):0;
   myBest();
   var rec=won&&(!cupBest||finalCs<cupBest), sent=null;
   if(rec){cupBest=finalCs;BT.setMine(cupBest);
@@ -854,9 +866,9 @@ function showOver(){
   ledShown=false;
   el('cheer').hidden=!won;el('cruise').hidden=!won;el('codeBox').hidden=!won;el('ovShare').hidden=!won;el('ovScore').hidden=!won;el('lv').hidden=true;
   el('t3').textContent=won?'Legend of the bay!':'Out of time!';
-  el('ovName').textContent=capName(capId)+(won?' brought every Bõte home, with '+bonuses+' of 4 bonuses.':' made it to '+VESSELS[level].n+'. Start again and beat the clock!');
+  el('ovName').textContent=capName(capId)+(won?' brought every Bõte home, with '+bonuses+' of 4 bonuses'+(hasShare()?' and the share bonus.':'.'):' made it to '+VESSELS[level].n+'. Start again and beat the clock!');
   el('ovScore').textContent=fmt(finalCs);
-  el('ovAgain').textContent=won?'Race again':'Start again';
+  el('ovAgain').textContent=won?'Race again':'Start again';el('ovShare').textContent=shareLabel();
   el('ovLive').textContent='';
   el('ovCode').textContent=won?makeCode(capId,finalCs):'';el('ovCopy').textContent='Copy';
   el('over').hidden=false;el('over').scrollTop=0;boards();card=null;if(won)makeCard();
@@ -882,8 +894,8 @@ function makeCard(){
 function share(){
   var txt="I finished the Bõte Tales Captain's Cup in "+fmt(finalCs)+' as '+capName(capId)+'. Can you beat my time?', d={title:"Captain's Cup",text:txt,url:link()};
   if(card&&navigator.canShare&&navigator.canShare({files:[card]}))d.files=[card];
-  if(navigator.share)navigator.share(d).catch(function(){});
-  else copy(txt+' '+link(),el('ovShare'),'Dare a fren to beat it');
+  if(navigator.share)navigator.share(d).then(grantShare).catch(function(){});
+  else{copy(txt+' '+link(),el('ovShare'),'Dare a fren to beat it');setTimeout(grantShare,1900)}
 }
 function copy(s,b,back){function ok(){b.textContent='Copied!';setTimeout(function(){b.textContent=back},1800)}
   function old(){var a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){}a.remove()}
