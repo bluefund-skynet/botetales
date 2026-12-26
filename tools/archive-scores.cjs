@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path');
 require('../board.js');
 const BT=globalThis.BT, file=path.join(__dirname,'..','leaderboard.json');
 async function selftest(){
-  const url=BT.NT+'-selftest', code=BT.makeCode(4242,1234);
+  const url=BT.NT+'-selftest', code=BT.makeCode(4242,4321);
   const p=await fetch(url,{method:'POST',body:code,headers:{Origin:'https://botetales.com'}});
   console.log('publish',p.status,'acao=',p.headers.get('access-control-allow-origin'));
   await new Promise(r=>setTimeout(r,1500));
@@ -32,9 +32,9 @@ async function main(){
     const r=BT.readCode(e.code), k=r.id+(e.t<BT.OPEN?'p':e.t<=BT.CLOSE?'c':'x');
     if(k.endsWith('x'))continue;
     const b=best.get(k);
-    if(!b||r.score>b.score||(r.score===b.score&&e.t<b.t))best.set(k,{code:r.code,t:Math.floor(e.t),name:r.name,score:r.score});
+    if(!b||r.cs<b.cs||(r.cs===b.cs&&e.t<b.t))best.set(k,{code:r.code,t:Math.floor(e.t),name:r.name,cs:r.cs});
   }
-  const rows=[...best.values()].sort((a,b)=>b.score-a.score||a.t-b.t);
+  const rows=[...best.values()].sort((a,b)=>a.cs-b.cs||a.t-b.t);
   const cup=rows.filter(e=>e.t>=BT.OPEN).slice(0,200), practice=rows.filter(e=>e.t<BT.OPEN).slice(0,30);
   const entries=cup.concat(practice);
   if(JSON.stringify(entries.map(e=>[e.code,e.t]))===before){console.log('no change',entries.length);return}
