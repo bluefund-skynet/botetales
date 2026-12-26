@@ -835,7 +835,7 @@ function grantShare(){
   if(!won||phase!=='over'||hasShare()||BT.phase()==='closed')return;
   try{localStorage.setItem('bt_share',String(Math.floor(Date.now()/1000)))}catch(_){}
   var wasBest=finalCs===cupBest;
-  finalCs=Math.max(1,finalCs-10);cupBest=wasBest?finalCs:Math.max(1,cupBest-10);
+  finalCs=Math.max(BT.MIN,finalCs-10);cupBest=wasBest?finalCs:Math.max(BT.MIN,cupBest-10);
   BT.setMine(cupBest);if(!DEMO)BT.post(makeCode(capId,cupBest));else BT.add(makeCode(capId,cupBest),Date.now()/1000);
   el('ovScore').textContent=fmt(finalCs);el('ovCode').textContent=makeCode(capId,wasBest?finalCs:cupBest);
   el('ovLive').textContent='Share bonus! 0.10 seconds off. Your best time is now '+fmt(cupBest)+'.';
@@ -858,7 +858,7 @@ function overLine(){
   el('ovBest').textContent=s.trim();
 }
 function showOver(){
-  finalCs=won?Math.max(1,Math.round(total*100)-(hasShare()?10:0)):0;
+  finalCs=won?Math.max(BT.MIN,Math.round(total*100)-(hasShare()?10:0)):0;
   myBest();
   var rec=won&&(!cupBest||finalCs<cupBest), sent=null;
   if(rec){cupBest=finalCs;BT.setMine(cupBest);
