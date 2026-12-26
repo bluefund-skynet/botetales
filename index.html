@@ -210,12 +210,12 @@ section{padding:54px 0}
     <div class="cupgrid">
       <div class="dock" id="dock"><button type="button" class="load" aria-label="Start the Drive Bõte game"><img src="img/play-phone.jpg" alt="" width="360" height="640" loading="lazy"><span class="btn btn-sun">Tap to play</span></button></div>
       <div><h3>Race for the Captain's Cup</h3>
-        <p>Four rounds against the clock, from Knũ to Tũg. From December 26 until midnight on New Year's Eve, the fastest time wins: design your own Bõte character with the Bõte Tales design team, name your vessel and join the journey.</p>
+        <p>Four rounds against the clock, from Knũ to Tũg. From December 26 until midnight on New Year's Eve, the fastest captain becomes a character in Bõte Tales, with a custom design and the artistic direction in their hands. Name your vessel and join the journey.</p>
         <div class="lb"><h4>Top 5 captains <span id="hbTag"></span></h4><ol class="board" id="hb"></ol></div>
         <p style="display:flex;flex-wrap:wrap;gap:14px;margin-top:20px"><a class="btn btn-red" href="play/">Play the game</a> <a class="btn btn-foam" href="cup/">How to win</a></p></div>
     </div>
   </div>
-  <script src="board.js"></script>
+  <script src="board.js?v=4"></script>
   <script>(function(){var o=document.getElementById('hb'),t=document.getElementById('hbTag');function s(){BT.render(o,BT.top(5),0);t.textContent=BT.label()}s();BT.load().then(s);BT.live(s)})();</script>
   <script>document.querySelector('#dock .load').addEventListener('click',function(){var f=document.createElement('iframe');f.src='play/?embed=1';f.title='Drive Bõte game';f.allow='accelerometer; gyroscope; web-share; clipboard-write; fullscreen';document.querySelectorAll('video').forEach(function(v){v.pause()});document.querySelector('.playfix').hidden=true;this.replaceWith(f)});</script>
 </section>

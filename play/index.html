@@ -131,7 +131,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;color:#fff;z-ind
     <p class="dare" id="dare" hidden></p>
     <p class="cap"><span>You are <b id="capName"></b></span><button type="button" id="capNew">New name</button></p>
     <button class="go" id="go" type="button">Race for the Cup</button>
-    <p class="small" style="margin:12px 0 0">Four rounds against the clock. Fastest time wins: <a href="../cup/" target="_top">design your own Bõte character</a></p>
+    <p class="small" style="margin:12px 0 0">Four rounds against the clock. The fastest captain becomes a character in Bõte Tales, with a custom design and the artistic direction in their hands. <a href="../cup/" target="_top">How to win</a></p>
     <div class="lb"><h2>Top 5 captains <span id="lbTag"></span></h2><ol class="board" id="lb1"></ol></div>
     <p class="small" id="lbBeat" style="margin:8px 0 0"></p>
     <ul class="how">
@@ -151,6 +151,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;color:#fff;z-ind
     <p class="big" id="ovScore">0 pts</p>
     <p class="sub" id="ovBest"></p>
     <p class="small live" id="ovLive"></p>
+    <p class="small" style="margin:0 0 10px"><b>The prize:</b> the fastest captain becomes a character in Bõte Tales, with a custom design and the artistic direction in their hands.</p>
     <div class="lb" style="margin-top:0"><h2>Top 5 captains <span id="lbTag2"></span></h2><ol class="board" id="lb2"></ol></div>
     <button class="go" id="ovAgain" type="button" style="margin-top:10px">Race again</button>
     <button class="go alt" id="ovShare" type="button">Dare a fren to beat it</button>
@@ -164,7 +165,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;color:#fff;z-ind
 </div>
 <noscript>This game needs JavaScript. Head back to botetales.com for the stories.</noscript>
 
-<script src="../board.js"></script>
+<script src="../board.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -251,19 +252,21 @@ var SW_SPEED = 58, SW_GAP = 300, shoreY = 0, rockH = 80, lastCrest = 0;
 var boat = {x:0,y:0,vx:0,vy:0,ang:-Math.PI/2,z:0,vz:0,air:false,turbo:0,inCrest:false,eye:[0,0]};
 var items = [], parts = [], pops = [], rocks = [], pending = [];
 var VESSELS = [
- {n:'Knũ',k:'knu',sp:.8,boosts:4,time:15,drift:0,h:2.2,job:'Slow and steady. Grab 4 boosters!'},
- {n:'Bõte',k:'bote',sp:1,boosts:5,time:15,drift:0,h:2.7,job:'A little faster. Grab 5 boosters!'},
- {n:'Yãt',k:'yat',sp:1.3,boosts:6,time:15,drift:1,h:1.75,job:'The fastest of all. Grab 6 boosters on the move!'},
- {n:'Tũg',k:'tug',sp:.62,boosts:7,time:20,drift:0,h:2.9,job:'Slow but mighty. Hook 7 stranded Bõtes and tow them home to Dõc!'}];
+ {n:'Knũ',k:'knu',sp:.8,boosts:4,time:15,drift:.45,pools:0,h:2.2,job:'Slow and steady. Grab 4 drifting boosters!'},
+ {n:'Bõte',k:'bote',sp:1,boosts:5,time:15,drift:.8,pools:1,h:2.7,job:'A little faster. Grab 5 boosters and dodge the whirlpool!'},
+ {n:'Yãt',k:'yat',sp:1.3,boosts:6,time:15,drift:1.4,pools:2,h:1.75,job:'The fastest of all. 6 boosters on the move, 2 whirlpools!'},
+ {n:'Tũg',k:'tug',sp:.62,boosts:7,time:20,drift:.3,pools:2,h:2.9,job:'Slow but mighty. Hook 7 stranded Bõtes and tow them home to Dõc. Mind the whirlpools!'}];
 var ROUND = 15, level = 0, phase = 'idle', timeLeft = ROUND, need = 0, got = 0, total = 0, bonuses = 0, phaseT = 0, grow = 0;
 /* ---------- Captain's Cup: four rounds against the clock ---------- */
 var BT=window.BT, capName=BT.capName, makeCode=BT.makeCode, readCode=BT.readCode, NAMES=BT.NAMES, fmt=BT.fmt;
 var cupBest=0, capId=0, rival=null, won=false, finalCs=0, TOP=[], partyT=0, ledShown=false;
 var chain=[], bubbles=[], DOC={x:0,y:0}, sayN={tug:0,doc:0};
 var TUGSAY=['Mighty!','Lean on me!','Strong!','Steady!'], DOCSAY=['Ribcage!','Armour!','Crib!','Medicine!'];
-try{capId=+(localStorage.getItem('bt_cap')||0)||0;cupBest=+(localStorage.getItem('bt_time')||0)||0}catch(_){}
-function newCap(){capId=1+Math.floor(R()*(NAMES-1));cupBest=0;try{localStorage.setItem('bt_cap',String(capId));localStorage.removeItem('bt_time')}catch(_){}}
+try{capId=+(localStorage.getItem('bt_cap')||0)||0}catch(_){}
+function myBest(){var m=BT.mine();cupBest=m&&m.id===capId?m.cs:0}
+function newCap(){capId=1+Math.floor(R()*(NAMES-1));cupBest=0;try{localStorage.setItem('bt_cap',String(capId));localStorage.removeItem('bt_time');localStorage.removeItem('bt_time_t')}catch(_){}}
 if(!(capId>0&&capId<NAMES))newCap();
+myBest();
 function roundTime(){return phase==='cruise'?15:VESSELS[level].time}
 /* the patch of water things land on is the same size on every screen, so times are comparable */
 function field(){
@@ -347,18 +350,18 @@ function makeRocks(){
 }
 function rnd2(r,a,b){return a+r()*(b-a)}
 
-function freeSpot(minD){
-  var F=field();
+function freeSpot(minD,away){
+  var F=field();away=away||U*2.6;
   for(var k=0;k<60;k++){
-    var x=rnd(F[0],F[1]), y=rnd(F[2],F[3]), ok=Math.hypot(x-boat.x,y-boat.y)>U*2.6&&Math.hypot(x-DOC.x,y-DOC.y)>U*3.2;
+    var x=rnd(F[0],F[1]), y=rnd(F[2],F[3]), ok=Math.hypot(x-boat.x,y-boat.y)>away&&Math.hypot(x-DOC.x,y-DOC.y)>U*3.2;
     for(var i=0;i<items.length&&ok;i++) if(!items[i].gone&&Math.hypot(x-items[i].x,y-items[i].y)<minD) ok=false;
     if(ok) return [x,y];
-    if(k===30)minD*=.75;
+    if(k===30){minD*=.75;away*=.7}
   }
   return [rnd(F[0],F[1]),rnd(F[2],F[3])];
 }
 function dropItem(kind,delay,drift){
-  var p=freeSpot(kind==='bonus'?U*2:U*3), a=R()*TAU, v=(drift||0)*U;
+  var p=freeSpot(kind==='bonus'?U*2:U*3,kind==='bonus'?U*4.4:kind==='pool'?U*3.4:0), a=R()*TAU, v=(drift||0)*U;
   items.push({kind:kind,x:p[0],y:p[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7,fall:-delay/.62,ang:kind==='ramp'?rnd(-.5,.5):0,ph:R()*TAU,used:0,gone:0,state:0,skin:items.length%3,bt:0,bn:rnd(.2,1.8)});
 }
 function roomFor(){ return (W-U*3.2)*Math.max(U*3,shoreY-U*2.4-Math.min(150+U*.6,shoreY-U*4))/(U*U); }
@@ -377,6 +380,7 @@ function startRound(delay){
   var cr=phase==='cruise', d=delay||.25;
   need = cr?4:VESSELS[level].boosts; got = 0; ROUND = roundTime(); timeLeft = ROUND;
   for(var i=0;i<need;i++){dropItem(!cr&&level===3?'vessel':'boost',d,cr?0:VESSELS[level].drift);d+=.16}
+  if(!cr)for(i=0;i<VESSELS[level].pools;i++)dropItem('pool',.1,.55);
   if(!cr) phase='drop';
   el('lv').hidden=true;
 }
@@ -384,7 +388,9 @@ function startRound(delay){
 function roundDone(){
   total+=ROUND-timeLeft;phase='bonus';phaseT=3;
   splash(boat.x,boat.y,22,1.1);shake=.8;sfx('bell',.45);
+  items.forEach(function(it){if(it.kind==='pool'&&!it.gone)it.gone=.01});
   dropItem('bonus',.12);
+  if(level===3)pop('Bonus Bõte! Tow it to Dõc',W/2,Math.max(190,H*.34),'#ffd23f',1);
 }
 function advance(){
   cheer();burst(boat.x,boat.y,26);shake=1;
@@ -403,7 +409,7 @@ function stepRound(dt){
   }else if(phase==='bonus'){
     var bo=null;for(i=0;i<items.length;i++)if(items[i].kind==='bonus'&&!items[i].gone)bo=items[i];
     if(!bo)advance();
-    else if(bo.fall>=1){phaseT-=dt;if(phaseT<=0){bo.gone=.01;pop('Too slow!',bo.x,bo.y-U*1.7,'#fff',.8);advance()}}
+    else if(bo.fall>=1){phaseT-=dt;if(phaseT<=0){bo.gone=.01;chain=[];pop('Too slow!',bo.x,bo.y-U*1.7,'#fff',.8);advance()}}
   }else if(phase==='fail'){phaseT-=dt;if(phaseT<=0){phase='over';showOver()}}
   else if(phase==='done'){phaseT-=dt;party(dt);if(phaseT<=0){phase='over';showOver()}}
   else if(phase==='over'&&won)party(dt);
@@ -446,7 +452,7 @@ document.addEventListener('gesturestart',function(e){e.preventDefault()});
 function steer(){
   var x=0,y=0;
   if(DEMO==='auto'){var bestD=1e9,tx=0,ty=0,want=phase==='bonus'?'bonus':level===3&&phase!=='cruise'?'vessel':'boost';
-    for(var i=0;i<items.length;i++){var it=items[i];if(it.kind!==want||it.gone||it.fall<1||(want==='vessel'&&it.state))continue;var dd0=Math.hypot(it.x-boat.x,it.y-boat.y);if(dd0<bestD){bestD=dd0;tx=it.x-boat.x;ty=it.y-boat.y}}
+    for(var i=0;i<items.length;i++){var it=items[i];if(it.kind!==want||it.gone||it.fall<1||it.state)continue;var dd0=Math.hypot(it.x-boat.x,it.y-boat.y);if(dd0<bestD){bestD=dd0;tx=it.x-boat.x;ty=it.y-boat.y}}
     if(bestD===1e9&&chain.length){tx=DOC.x-boat.x;ty=DOC.y-U-boat.y;bestD=Math.hypot(tx,ty)||1}
     if(bestD<1e9&&(phase==='run'||phase==='bonus'||phase==='cruise')){return [tx/bestD,ty/bestD]}return [0,0]}
   if(DEMO){var t=T*.8;return [Math.cos(t*.9+.6)*.95,Math.sin(t*1.25)*.95]}
@@ -465,7 +471,8 @@ function update(dt){
   if(crestN!==lastCrest){lastCrest=crestN;if(started||T>1){wash=1;rocks.forEach(function(r){if(!r.row&&R()<.8)pending.push({t:T+rnd(0,.4),x:r.x+r.w*rnd(.25,.75)})})}}
   for(var i=pending.length-1;i>=0;i--) if(T>=pending[i].t){rockSplash(pending[i].x);pending.splice(i,1)}
 
-  var b=boat, s=steer(), sp=Math.hypot(b.vx,b.vy), turbo=b.turbo>0, VS_=VESSELS[level].sp;
+  var b=boat, s=steer(), sp=Math.hypot(b.vx,b.vy), turbo=b.turbo>0, VS_=VESSELS[level].sp*(level===3?1-.035*chain.length:1);
+  if(b.spin>0){b.spin-=dt;s=[0,0];var e5=Math.exp(-9*dt);b.vx*=e5;b.vy*=e5;b.x+=(b.px-b.x)*Math.min(1,dt*6);b.y+=(b.py-b.y)*Math.min(1,dt*6)}
   if(started){
     stepRound(dt);
     var A=(turbo?1750:980)*(U/34)*VS_;
@@ -510,26 +517,33 @@ function update(dt){
   /* items */
   for(i=items.length-1;i>=0;i--){
     var it=items[i];
-    if(it.fall<1){var was=it.fall;it.fall+=dt/.62;if(was<1&&it.fall>=1){it.fall=1;splash(it.x,it.y,14,.7)}continue}
-    if(it.gone){it.gone+=dt*2.2;if(it.kind==='vessel'&&it.state===2){it.x+=(DOC.x-it.x)*Math.min(1,dt*5);it.y+=(DOC.y-it.y)*Math.min(1,dt*5)}if(it.gone>=1){items.splice(i,1);if(it.kind==='ramp'||(phase==='cruise'&&it.hit))dropItem(it.kind,rnd(.6,1.6))}continue}
-    if(it.vx||it.vy){var y0=Math.min(150+U*.6,shoreY-U*4),y1=shoreY-U*2.4;it.x+=it.vx*dt;it.y+=it.vy*dt;
-      if(it.x<U*1.6){it.x=U*1.6;it.vx=Math.abs(it.vx)}else if(it.x>W-U*1.6){it.x=W-U*1.6;it.vx=-Math.abs(it.vx)}
-      if(it.y<y0){it.y=y0;it.vy=Math.abs(it.vy)}else if(it.y>y1){it.y=y1;it.vy=-Math.abs(it.vy)}}
+    if(it.fall<1){var was=it.fall;it.fall+=dt/.62;if(was<1&&it.fall>=1){it.fall=1;if(it.kind!=='pool')splash(it.x,it.y,14,.7);if(it.kind==='bonus'&&level===3&&phase==='bonus')bubbles.push({o:it,txt:'Help!',t:0,life:1.6})}continue}
+    if(it.gone){it.gone+=dt*2.2;if((it.kind==='vessel'||it.kind==='bonus')&&it.state===2){it.x+=(DOC.x-it.x)*Math.min(1,dt*5);it.y+=(DOC.y-it.y)*Math.min(1,dt*5)}if(it.gone>=1){items.splice(i,1);if(it.kind==='ramp'||(phase==='cruise'&&it.hit))dropItem(it.kind,rnd(.6,1.6))}continue}
+    if((it.vx||it.vy)&&!it.state){var FB=field();it.x+=it.vx*dt;it.y+=it.vy*dt;
+      if(it.x<FB[0]){it.x=FB[0];it.vx=Math.abs(it.vx)}else if(it.x>FB[1]){it.x=FB[1];it.vx=-Math.abs(it.vx)}
+      if(it.y<FB[2]){it.y=FB[2];it.vy=Math.abs(it.vy)}else if(it.y>FB[3]){it.y=FB[3];it.vy=-Math.abs(it.vy)}}
     var dx=b.x-it.x, dy=b.y-it.y, ds=Math.hypot(dx,dy);
+    if(it.kind==='pool'){
+      if(ds<U*1.05&&phase==='run'&&!b.air&&!(b.spin>0)){b.spin=.95;b.px=it.x;b.py=it.y;b.turbo=0;it.gone=.01;pop('Whirlpool!',it.x,it.y-U*1.8,'#fff',.85);splash(it.x,it.y,16,.8);shake=.9}
+      continue;
+    }
     if(it.kind==='vessel'){
       it.bt+=dt;
       if(it.state===0){
         if(it.bt>it.bn){it.bn=it.bt+rnd(2.3,3.6);bubbles.push({o:it,txt:(it.q=!it.q)?'Help!':'Save us!',t:0,life:1.25})}
-        if(ds<U*1.5&&phase==='run'){it.state=1;chain.push(it);say(boat,TUGSAY,'tug');splash(it.x,it.y,12,.6);shake=.6;sfx('bell',.22)}
+        if(ds<U*1.3&&phase==='run'){it.state=1;chain.push(it);say(boat,TUGSAY,'tug');splash(it.x,it.y,12,.6);shake=.6;sfx('bell',.22)}
       }
       continue;
     }
     if(it.kind==='bonus'){
-      if(ds<U*1.55&&phase==='bonus'){it.gone=.01;bonuses++;total-=4;pop('Bonus! 4 seconds off',W/2,Math.max(190,H*.34),'#ffd23f',1.1);burst(it.x,it.y,18);if(level===3)say(boat,TUGSAY,'tug');advance()}
+      if(ds<U*1.3&&phase==='bonus'&&!it.state){
+        if(level===3){it.state=1;chain.push(it);phaseT=5;say(boat,TUGSAY,'tug');splash(it.x,it.y,12,.6);shake=.6;sfx('bell',.22);pop('Now tow it home to Dõc!',W/2,Math.max(190,H*.34),'#ffd23f',1)}
+        else{it.gone=.01;bonuses++;total-=4;pop('Bonus! 4 seconds off',W/2,Math.max(190,H*.34),'#ffd23f',1.1);burst(it.x,it.y,18);advance()}
+      }
       continue;
     }
     if(it.kind==='boost'){
-      if(ds<U*1.45&&(phase==='run'||phase==='cruise')){b.turbo=3.6;it.gone=.01;it.hit=1;got++;pop(phase==='cruise'?'FIRE TURBO!':Math.min(got,need)+' of '+need,it.x,it.y-U*1.9,'#ffd23f');shake=1;splash(it.x,it.y,12,.5);
+      if(ds<U*(phase==='cruise'?1.45:1.25)&&(phase==='run'||phase==='cruise')){b.turbo=3.6;it.gone=.01;it.hit=1;got++;pop(phase==='cruise'?'FIRE TURBO!':Math.min(got,need)+' of '+need,it.x,it.y-U*1.9,'#ffd23f');shake=1;splash(it.x,it.y,12,.5);
         for(var z=0;z<18;z++){var an=R()*TAU;P({k:'fire',x:it.x,y:it.y,vx:Math.cos(an)*rnd(80,300),vy:Math.sin(an)*rnd(80,300),r:rnd(.14,.3)*U,life:rnd(.3,.6),t:0})}}
     }else{
       if(it.used>0){it.used-=dt;if(it.used<=0&&R()<.6)it.gone=.01}
@@ -541,13 +555,16 @@ function update(dt){
   if(chain.length){
     var px=b.x-(b.face||1)*U*.9, py=b.y+U*.3, RL=U*1.3;
     for(i=0;i<chain.length;i++){var c=chain[i],qx=px-c.x,qy=py-c.y,qd=Math.hypot(qx,qy)||1;if(qd>RL){c.x+=qx*(qd-RL)/qd;c.y+=qy*(qd-RL)/qd}px=c.x;py=c.y}
-    if(Math.hypot(b.x-DOC.x,b.y-DOC.y)<U*2.6&&phase==='run'){
+    if(Math.hypot(b.x-DOC.x,b.y-DOC.y)<U*2.6&&phase==='bonus'){
+      var c0=chain[0];c0.state=2;c0.gone=.01;chain=[];bonuses++;total-=4;burst(c0.x,c0.y,18);say(DOC,DOCSAY,'doc');
+      pop('Bonus! 4 seconds off',W/2,Math.max(190,H*.34),'#ffd23f',1.1);sfx('bell',.5);advance();
+    }else if(Math.hypot(b.x-DOC.x,b.y-DOC.y)<U*2.6&&phase==='run'){
       chain.forEach(function(c){c.state=2;c.gone=.01;got++;burst(c.x,c.y,8)});
       say(DOC,DOCSAY,'doc');pop(chain.length+(chain.length>1?' Bõtes':' Bõte')+' home safe!',W/2,Math.max(190,H*.34),'#ffd23f',1);
       chain=[];shake=.8;sfx('bell',.5);
     }
   }
-  for(i=bubbles.length-1;i>=0;i--){var bb=bubbles[i];bb.t+=dt;if(bb.t>bb.life||(bb.o.kind==='vessel'&&bb.o.state))bubbles.splice(i,1)}
+  for(i=bubbles.length-1;i>=0;i--){var bb=bubbles[i];bb.t+=dt;if(bb.t>bb.life||((bb.o.kind==='vessel'||bb.o.kind==='bonus')&&bb.o.state))bubbles.splice(i,1)}
   /* particles */
   for(i=parts.length-1;i>=0;i--){var p=parts[i];p.t+=dt;if(p.t>=p.life){parts.splice(i,1);continue}
     if(p.k==='ring'){p.r+=p.vr*dt;p.vr*=Math.exp(-2.2*dt)}
@@ -645,7 +662,8 @@ function drawBoat(){
   if(!ready(im)){drawBoatFlat();return}
   var gsc=1+Math.sin(grow*Math.PI)*.45, hh=U*v.h*gsc*(1+b.z/(U*5)), w=hh*im.naturalWidth/im.naturalHeight, mx=400*(U/34)*v.sp, sp=Math.hypot(b.vx,b.vy);
   if(Math.abs(b.vx)>50*(U/34))b.face=b.vx>0?1:-1;
-  var lean=clamp(b.vx/mx,-1,1)*.12+(b.air?Math.sin(T*9)*.07:Math.sin(T*2.4)*.035), bob=b.air?0:Math.sin(T*3.1)*U*.05;
+  if(b.spin>0)b.face=Math.sin(b.spin*17)>0?1:-1;
+  var lean=(b.spin>0?Math.sin(b.spin*13)*.45:0)+clamp(b.vx/mx,-1,1)*.12+(b.air?Math.sin(T*9)*.07:Math.sin(T*2.4)*.035), bob=b.air?0:Math.sin(T*3.1)*U*.05;
   ctx.fillStyle='rgba(4,24,54,'+(b.air?.2:.36)+')';ctx.beginPath();ctx.ellipse(b.x+b.z*.25,b.y+hh*.36+b.z*.1,w*.44*(1+b.z/(U*9)),hh*.12,0,0,TAU);ctx.fill();
   sprite(im,b.x,b.y-hh*.08-b.z*.9+bob,hh,(b.face||1)*FACE[v.k]<0,lean);
   if(!b.air)foamLine(b.x,b.y+hh*.37,w*.9,hh*.05,.55+Math.min(.35,sp/700));
@@ -658,7 +676,7 @@ function drawVessel(it){
   foamLine(it.x,it.y+hh*.42,hh*.8,hh*.05,.55);
 }
 function drawBonus(it){
-  var x=it.x, y=it.y+Math.sin(T*4+it.ph)*U*.08, rad=U*.62, left=phase==='bonus'&&it.fall>=1?clamp(phaseT/3,0,1):1, q;
+  var x=it.x, y=it.y+Math.sin(T*4+it.ph)*U*.08, rad=U*.62, left=phase==='bonus'&&it.fall>=1?clamp(phaseT/(it.state?5:3),0,1):1, q;
   ctx.fillStyle='rgba(255,210,63,.3)';ctx.beginPath();ctx.arc(x,y,rad*1.75+Math.sin(T*8)*3,0,TAU);ctx.fill();
   if(level===3&&phase!=='cruise'&&ready(SPR.fren1)){sprite(SPR.fren1,x,y-U*.05,U*1.55,false,Math.sin(T*3)*.1)}
   else{
@@ -670,7 +688,17 @@ function drawBonus(it){
   }
   ctx.strokeStyle='#e8432e';ctx.lineWidth=U*.13;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,rad*1.5,-Math.PI/2,-Math.PI/2+TAU*left);ctx.stroke();
 }
-function drawItem(it){(it.kind==='ramp'?drawRamp:it.kind==='vessel'?drawVessel:it.kind==='bonus'?drawBonus:drawBoost)(it)}
+function drawPool(it){
+  var r=U*1.1,i,k;
+  ctx.save();ctx.translate(it.x,it.y);ctx.scale(1,.62);
+  var g=ctx.createRadialGradient(0,0,r*.06,0,0,r);g.addColorStop(0,'rgba(2,14,38,.95)');g.addColorStop(.5,'rgba(8,46,96,.72)');g.addColorStop(1,'rgba(8,46,96,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
+  ctx.rotate(-T*3.4+it.ph);ctx.lineCap='round';ctx.lineWidth=U*.1;
+  for(i=0;i<3;i++){ctx.rotate(TAU/3);ctx.strokeStyle='rgba(255,255,255,'+(i?.8:.95)+')';ctx.beginPath();
+    for(k=0;k<=14;k++){var f=k/14,q=r*(.14+.8*f),an=f*3.4;ctx.lineTo(Math.cos(an)*q,Math.sin(an)*q)}ctx.stroke()}
+  ctx.restore();
+}
+function drawItem(it){(it.kind==='pool'?drawPool:it.kind==='ramp'?drawRamp:it.kind==='vessel'?drawVessel:it.kind==='bonus'?drawBonus:drawBoost)(it)}
 function drawDoc(){
   var x=DOC.x, y=DOC.y, rad=U*.95, pulse=chain.length?.5+.5*Math.sin(T*7):0, i;
   ctx.fillStyle='rgba(4,24,54,.3)';rr(x-U*1.05,y+U*.05,U*2.5,shoreY-y+U,U*.2);ctx.fill();
@@ -819,8 +847,9 @@ function overLine(){
 }
 function showOver(){
   finalCs=won?Math.max(1,Math.round(total*100)):0;
+  myBest();
   var rec=won&&(!cupBest||finalCs<cupBest), sent=null;
-  if(rec){cupBest=finalCs;try{localStorage.setItem('bt_time',String(cupBest))}catch(_){}
+  if(rec){cupBest=finalCs;BT.setMine(cupBest);
     if(!DEMO)sent=BT.post(makeCode(capId,finalCs));else BT.add(makeCode(capId,finalCs),Date.now()/1000)}
   ledShown=false;
   el('cheer').hidden=!won;el('cruise').hidden=!won;el('codeBox').hidden=!won;el('ovShare').hidden=!won;el('ovScore').hidden=!won;el('lv').hidden=true;
@@ -860,7 +889,7 @@ function copy(s,b,back){function ok(){b.textContent='Copied!';setTimeout(functio
   function old(){var a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){}a.remove()}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(ok,old);else old()}
 function showCap(){el('capName').textContent=capName(capId)}
-function reset(){level=0;total=0;bonuses=0;won=false;chain=[];bubbles=[];boat.turbo=0;grow=1;hudKey='';el('lv').hidden=true;el('leader').hidden=true}
+function reset(){level=0;total=0;bonuses=0;won=false;chain=[];bubbles=[];boat.turbo=0;boat.spin=0;grow=1;hudKey='';el('lv').hidden=true;el('leader').hidden=true}
 function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   if(started)hud();
@@ -880,6 +909,7 @@ function draw(){
     else if(p.k==='ring'){ctx.strokeStyle='rgba(255,255,255,'+(.8*a)+')';ctx.lineWidth=2+4*a;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.72,0,0,TAU);ctx.stroke()}}
   for(i=0;i<items.length;i++){var it=items[i];
     if(it.fall<=0)continue;
+    if(it.fall<1&&it.kind==='pool'){ctx.save();ctx.globalAlpha=it.fall;drawItem(it);ctx.restore();continue}
     if(it.fall<1){var f=it.fall, e=f*f;
       ctx.fillStyle='rgba(6,30,60,'+(.12+.2*e)+')';ctx.beginPath();ctx.ellipse(it.x,it.y+U*.4,U*(.5+.7*e),U*(.25+.3*e),0,0,TAU);ctx.fill();
       ctx.save();ctx.translate(0,-(1-e)*(it.y+U*3));ctx.translate(it.x,it.y);ctx.scale(1.9-.9*e,1.9-.9*e);ctx.rotate((1-e)*1.2);ctx.translate(-it.x,-it.y);
@@ -959,6 +989,7 @@ if(!DEMO){BT.load().then(boards);BT.live(boards)}
 window.addEventListener('resize',resize);window.addEventListener('orientationchange',function(){tilt.cal=null;setTimeout(resize,250)});
 initGL();resize();
 if(Q.get('shot')){document.querySelector('.hud').style.display='none';tipEl.style.display='none'}
+if(DEMO)window.__bt=function(){return [level,phase,+total.toFixed(2),got,need,+timeLeft.toFixed(1),chain.length,0,boat.spin>0]};
 if(DEMO){begin();var ff=+(Q.get('ff')||0);for(var n=0;n<ff*60;n++){if(DEMO==='turbo'&&n===Math.round(ff*60-70))boat.turbo=3.6;update(1/60)}document.title='T:'+[level,phase,total.toFixed(2),got+'/'+need,timeLeft.toFixed(1)].join(',')}
 requestAnimationFrame(frame);
 })();
