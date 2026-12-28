@@ -1,7 +1,13 @@
 {
- "updated": "2026-12-28T00:20:27.647Z",
+ "updated": "2026-12-28T06:57:43.399Z",
  "blocked": [],
  "entries": [
+  {
+   "code": "0PTI-009L-CK8",
+   "t": 1798427913,
+   "name": "Captain Happy Penguin 82",
+   "cs": 345
+  },
   {
    "code": "0WW5-00K9-68F",
    "t": 1798408864,
@@ -25,6 +31,18 @@
    "t": 1798400541,
    "name": "Captain Speedy Loon 33",
    "cs": 1235
+  },
+  {
+   "code": "01ZF-00ZF-RY9",
+   "t": 1798427701,
+   "name": "Captain Sunny Puffin 61",
+   "cs": 1275
+  },
+  {
+   "code": "0FUH-015L-F6F",
+   "t": 1798426799,
+   "name": "Captain Lucky Lobster 27",
+   "cs": 1497
   },
   {
    "code": "0DJ0-016D-I49",
