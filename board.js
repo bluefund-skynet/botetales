@@ -3,7 +3,7 @@
    Codes are passed between players by two public message relays (MQTT) and archived into leaderboard.json. */
 (function(root){
 'use strict';
-var BASE='botetales/cup3-5d93e808', MIN=100, MAX=6500; /* times in hundredths of a second */
+var BASE='botetales/cup3-5d93e808', MIN=100, MAX=30000; /* times in hundredths of a second */
 var RELAYS=root.BT_RELAYS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
 var OPEN=Date.parse('2026-12-26T10:00:00-05:00')/1000, CLOSE=Date.parse('2027-01-01T00:00:00-05:00')/1000;
 var ADJ='Brave Salty Speedy Jolly Sunny Splashy Turbo Golden Cosmic Stormy Mighty Happy Lucky Rocket Breezy Sparkly Dizzy Bubbly Frosty Zippy Daring Merry Nimble Swift'.split(' ');
@@ -130,8 +130,19 @@ function say(){
   lastSay=nowS();
   setTimeout(function(){publish(b.r,b.t)},300+Math.random()*2200);
 }
+/* anonymous play counts: each device keeps one line per day, "starts,finishes", under a random number. Nothing personal. */
+var plays={};
+function day(){var d=new Date();return d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate()}
+function ping(done){
+  if(quiet)return;
+  var dev=store('bt_dev');if(!dev){dev=Math.random().toString(36).slice(2,9);store('bt_dev',dev)}
+  var k='bt_n_'+day(),v=(store(k)||'0,0').split(','),a=Math.min(999,(+v[0]||0)+(done?0:1)),b=Math.min(999,(+v[1]||0)+(done?1:0));
+  store(k,a+','+b);connect();
+  whenUp(8000).then(function(){socks.forEach(function(S){S.send(BASE+'/n/'+day()+'/'+dev,a+','+b,true,0)})});
+}
 function got(topic,msg){
-  var k=topic.slice(BASE.length+1);
+  var k=topic.slice(BASE.length+1),n=/^n\/(\d{8})\/([a-z0-9]{3,8})$/.exec(k);
+  if(n){var q=/^(\d{1,3}),(\d{1,3})$/.exec(msg);if(q){(plays[n[1]]=plays[n[1]]||{})[n[2]]=[+q[1],+q[2]]}return}
   if(k==='hello'){if(msg!==ME)say();return}
   if(k.slice(0,2)!=='c/'||phase()==='closed')return;
   var m=/^([0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{3}) (\d{9,11})$/.exec(msg);
@@ -192,5 +203,5 @@ function render(ol,rows,me){
     li.appendChild(a);li.appendChild(b);li.appendChild(c);ol.appendChild(li);
   });
 }
-root.BT={BASE:BASE,RELAYS:RELAYS,MIN:MIN,MAX:MAX,fmt:fmt,OPEN:OPEN,CLOSE:CLOSE,NAMES:NAMES,capName:capName,makeCode:makeCode,readCode:readCode,add:add,top:top,entries:entries,block:block,phase:phase,mine:mine,setMine:setMine,load:load,post:post,live:live,connect:connect,close:close,whenUp:whenUp,note:note,render:render,label:label};
+root.BT={BASE:BASE,RELAYS:RELAYS,MIN:MIN,MAX:MAX,fmt:fmt,OPEN:OPEN,CLOSE:CLOSE,NAMES:NAMES,capName:capName,makeCode:makeCode,readCode:readCode,add:add,top:top,entries:entries,block:block,phase:phase,mine:mine,setMine:setMine,ping:ping,plays:plays,load:load,post:post,live:live,connect:connect,close:close,whenUp:whenUp,note:note,render:render,label:label};
 })(typeof window!=='undefined'?window:globalThis);

@@ -13,6 +13,16 @@ async function main(){
   if(BT.phase(now-1200)!=='closed'){          /* one last collection after closing time, then the board is final */
     BT.connect();await BT.whenUp(15000);await sleep(9000);BT.close();
   }
+  /* anonymous play counts per day (UTC): devices that started a race, races started, races finished */
+  try{
+    const sf=path.join(__dirname,'..','stats.json');let st={};try{st=JSON.parse(fs.readFileSync(sf,'utf8'))}catch(_){}
+    let ch=false;
+    for(const d of Object.keys(BT.plays)){
+      const v=Object.values(BT.plays[d]),row={devices:v.length,starts:v.reduce((x,y)=>x+y[0],0),finishes:v.reduce((x,y)=>x+y[1],0)};
+      if(JSON.stringify(st[d])!==JSON.stringify(row)&&row.devices>=((st[d]||{}).devices||0)){st[d]=row;ch=true}
+    }
+    if(ch){fs.writeFileSync(sf,JSON.stringify(st,null,1)+'\n');console.log('stats',JSON.stringify(st))}
+  }catch(e){console.log('stats skipped',e.message)}
   /* keep each captain's best practice time and best Cup time */
   const best=new Map();
   for(const e of BT.entries()){

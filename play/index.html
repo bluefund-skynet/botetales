@@ -38,6 +38,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3fb6d8,#ffd23f);transform-origin:left center}
 .bar.low i{background:var(--buoy)}
 .stat{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;font-weight:900;font-variant-numeric:tabular-nums}
+.go.big{font-size:1.9rem;padding:22px 26px;animation:gopulse 1.1s ease-in-out infinite}
+@keyframes gopulse{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.go.big{animation:none}}
 .go.alt{background:#fff;margin-top:10px;font-size:1.1rem;padding:13px 20px}
 .big{font:400 2.1rem/1.1 var(--display);color:var(--buoy);margin:4px 0 10px}
 .intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(13,42,82,.38);overflow:auto}
@@ -127,11 +130,12 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;color:#fff;z-ind
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="t1">
   <div class="card">
     <h1 id="t1">Drive Bõte!</h1>
-    <p class="sub">Start as little Knũ. Beat the clock to grow up!</p>
+    <p class="sub">A free game. Steer with one finger and beat the clock!</p>
     <p class="dare" id="dare" hidden></p>
+    <button class="go big" id="go" type="button">&#9654; Play now</button>
+    <p class="small" style="margin:12px 0 0"><b>No sign-up.</b> Your time enters the Captain's Cup by itself.</p>
     <p class="cap"><span>You are <b id="capName"></b></span><button type="button" id="capNew">New name</button></p>
-    <button class="go" id="go" type="button">Race for the Cup</button>
-    <p class="small" style="margin:12px 0 0">Four rounds against the clock. The fastest captain becomes a character in Bõte Tales, with a custom design and the artistic direction in their hands. Share the game with a fren after your race and 0.10 seconds comes off your time. <a href="../cup/" target="_top">How to win</a></p>
+    <p class="small" style="margin:8px 0 0">Four quick rounds. The fastest captain by midnight ET on New Year's Eve becomes a cartoon character in Bõte Tales, with a custom design and the artistic direction in their hands. Share with a fren after your race for 0.10 seconds off. <a href="../cup/" target="_top">How to win</a></p>
     <div class="lb"><h2>Top 5 captains <span id="lbTag"></span></h2><ol class="board" id="lb1"></ol></div>
     <p class="small" id="lbBeat" style="margin:8px 0 0"></p>
     <ul class="how">
@@ -157,15 +161,15 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;color:#fff;z-ind
     <button class="go alt" id="ovShare" type="button">Dare a fren to beat it</button>
     <button class="go alt" id="cruise" type="button" hidden>Keep cruising as Tũg</button>
     <div id="codeBox">
-    <p class="small" style="margin:16px 0 6px">Your Captain Code</p>
+    <p class="small" style="margin:16px 0 6px"><b>You are in the Cup!</b> Nothing else to do. Your Captain Code, in case you win:</p>
     <div class="code"><span id="ovCode"></span><button type="button" id="ovCopy">Copy</button></div>
-    <p class="small">To claim the prize, a grown-up posts this code. <a href="../cup/" target="_top">How to win</a></p>
+    <p class="small">If you win, a grown-up sends us this code to claim the prize. <a href="../cup/" target="_top">How to win</a></p>
     </div>
   </div>
 </div>
 <noscript>This game needs JavaScript. Head back to botetales.com for the stories.</noscript>
 
-<script src="../board.js?v=4"></script>
+<script src="../board.js?v=5"></script>
 <script>
 (function(){
 'use strict';
@@ -267,7 +271,8 @@ function myBest(){var m=BT.mine();cupBest=m&&m.id===capId?m.cs:0}
 function newCap(){capId=1+Math.floor(R()*(NAMES-1));cupBest=0;try{localStorage.setItem('bt_cap',String(capId));localStorage.removeItem('bt_time');localStorage.removeItem('bt_time_t');localStorage.removeItem('bt_share')}catch(_){}}
 if(!(capId>0&&capId<NAMES))newCap();
 myBest();
-function roundTime(){return phase==='cruise'?15:VESSELS[level].time}
+var tries=0;
+function roundTime(){return phase==='cruise'?15:VESSELS[level].time+Math.min(12,4*tries)}
 /* the patch of water things land on is the same size on every screen, so times are comparable */
 function field(){
   var w=Math.min(W-U*3.2,U*8.2), top=Math.min(150+U*.6,shoreY-U*4), bot=shoreY-U*2.4, hh=Math.min(bot-top,U*12.5), cy=(top+bot)/2;
@@ -304,9 +309,9 @@ function say(o,list,key){bubbles.push({o:o,txt:list[sayN[key]++%list.length],t:0
 function showLevel(){
   var v=VESSELS[level];
   el('lvImg').src='../img/lv-'+v.k+'.jpg';
-  el('lvK').textContent=(level?'Arrr! ':'')+'Round '+(level+1)+' of 4';
-  el('lvT').textContent=level?VESSELS[level-1].n+' grew into '+v.n+'!':'You are little Knũ!';
-  el('lvS').textContent=v.job+' You have '+v.time+' seconds.';
+  el('lvK').textContent=(tries?'Try again! ':level?'Arrr! ':'')+'Round '+(level+1)+' of 4';
+  el('lvT').textContent=tries?'Go, '+v.n+', go!':level?VESSELS[level-1].n+' grew into '+v.n+'!':'You are little Knũ!';
+  el('lvS').textContent=v.job+' You have '+(v.time+Math.min(12,4*tries))+' seconds.';
   var box=el('lv');box.hidden=true;void box.offsetWidth;box.hidden=false;
 }
 function party(dt){
@@ -394,7 +399,7 @@ function roundDone(){
 }
 function advance(){
   cheer();burst(boat.x,boat.y,26);shake=1;
-  if(level<VESSELS.length-1){level++;grow=1;introRound()}
+  if(level<VESSELS.length-1){level++;tries=0;grow=1;introRound()}
   else{won=true;phase='done';phaseT=2.6;clearBoosts();playMusic('doc');pop('Legend of the bay!',W/2,Math.max(190,H*.34),'#ffd23f',1.25)}
 }
 function stepRound(dt){
@@ -404,13 +409,13 @@ function stepRound(dt){
     var landed=true, live=0;
     for(i=0;i<items.length;i++){it=items[i];if((it.kind==='boost'||it.kind==='vessel')&&!it.gone){live++;if(it.fall<1)landed=false}}
     if(phase==='drop'&&landed&&live){phase='run';pop('Go!',W/2,hy,'#fff',1.3)}
-    if(phase==='run'){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;phase='fail';phaseT=1.8;clearBoosts();wantMusic='';stopMusic();pop('Out of time!',W/2,hy,'#fff',1.2)}}
+    if(phase==='run'){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;phase='fail';phaseT=1.6;total+=ROUND;tries++;clearBoosts();pop('Out of time! Try again',W/2,hy,'#fff',1.3)}}
     if(need>0&&got>=need&&phase==='run')roundDone();
   }else if(phase==='bonus'){
     var bo=null;for(i=0;i<items.length;i++)if(items[i].kind==='bonus'&&!items[i].gone)bo=items[i];
     if(!bo)advance();
     else if(bo.fall>=1){phaseT-=dt;if(phaseT<=0){bo.gone=.01;chain=[];pop('Too slow!',bo.x,bo.y-U*1.7,'#fff',.8);advance()}}
-  }else if(phase==='fail'){phaseT-=dt;if(phaseT<=0){phase='over';showOver()}}
+  }else if(phase==='fail'){phaseT-=dt;if(phaseT<=0)introRound()}
   else if(phase==='done'){phaseT-=dt;party(dt);if(phaseT<=0){phase='over';showOver()}}
   else if(phase==='over'&&won)party(dt);
   if(grow>0)grow=Math.max(0,grow-dt*1.1);
@@ -803,8 +808,11 @@ function drawBoatFlat(){
 /* ---------- panel ---------- */
 var hudKey='', el=function(id){return document.getElementById(id)};
 function target(){
-  var rows=TOP.filter(function(e){return e.id!==capId});
-  return rows.length?'Time to beat: '+fmt(rows[0].cs):'Be the first captain on the board!';
+  /* a goal within reach: get on the board first, then climb it */
+  var me=-1;TOP.forEach(function(e,i){if(e.id===capId)me=i});
+  if(me===0)return 'You lead the Cup! Can you go faster?';
+  if(me>0)return 'Move up: beat '+fmt(TOP[me-1].cs);
+  return TOP.length<5?'Finish a race to get on the board!':'Get on the board: beat '+fmt(TOP[4].cs);
 }
 function hud(){
   var now=Math.max(0,total+(phase==='run'?ROUND-timeLeft:0));
@@ -825,7 +833,7 @@ function boards(){
   BT.render(el('lb1'),TOP,capId);BT.render(el('lb2'),TOP,capId);
   el('lbTag').textContent=el('lbTag2').textContent=BT.label();
   var others=TOP.filter(function(e){return e.id!==capId});
-  el('lbBeat').textContent=BT.phase()==='practice'?'Practice times show until the Cup opens on December 26 at 10 am ET.':others.length?'Time to beat: '+fmt(others[0].cs):'';
+  el('lbBeat').textContent=BT.phase()==='practice'?'Practice times show until the Cup opens on December 26 at 10 am ET.':target();
   if(!el('over').hidden)overLine();
 }
 function link(){return 'https://botetales.com/play/?c='+makeCode(capId,finalCs)}
@@ -858,7 +866,7 @@ function overLine(){
   el('ovBest').textContent=s.trim();
 }
 function showOver(){
-  finalCs=won?Math.max(BT.MIN,Math.round(total*100)-(hasShare()?10:0)):0;
+  finalCs=won?Math.max(BT.MIN,Math.round(total*100)-(hasShare()?10:0)):0;if(won)BT.ping(1);
   myBest();
   var rec=won&&(!cupBest||finalCs<cupBest), sent=null;
   if(rec){cupBest=finalCs;BT.setMine(cupBest);
@@ -901,7 +909,7 @@ function copy(s,b,back){function ok(){b.textContent='Copied!';setTimeout(functio
   function old(){var a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){}a.remove()}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(ok,old);else old()}
 function showCap(){el('capName').textContent=capName(capId)}
-function reset(){level=0;total=0;bonuses=0;won=false;chain=[];bubbles=[];boat.turbo=0;boat.spin=0;grow=1;hudKey='';el('lv').hidden=true;el('leader').hidden=true}
+function reset(){tries=0;level=0;total=0;bonuses=0;won=false;chain=[];bubbles=[];boat.turbo=0;boat.spin=0;grow=1;hudKey='';el('lv').hidden=true;el('leader').hidden=true}
 function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   if(started)hud();
@@ -972,7 +980,7 @@ function begin(){
   el('intro').hidden=true;initSnd();
   if(started){if(phase==='over'||phase==='cruise'){el('over').hidden=true;reset();introRound()}return}
   reset();grow=0;
-  started=true;el('panel').hidden=false;populate();introRound();
+  started=true;el('panel').hidden=false;populate();introRound();BT.ping(0);
   var touch = matchMedia('(pointer:coarse)').matches;
   function listen(){window.addEventListener('deviceorientation',onOri)}
   var D=window.DeviceOrientationEvent;
@@ -982,6 +990,7 @@ function begin(){
   try{fcv.focus()}catch(_){}
 }
 el('go').addEventListener('click',begin);
+el('intro').addEventListener('click',function(e){if(!e.target.closest('a,button,ol,ul,.cap'))begin()});
 el('capNew').addEventListener('click',function(){newCap();showCap();boards()});
 el('ovShare').addEventListener('click',share);
 el('ovCopy').addEventListener('click',function(){copy(el('ovCode').textContent,el('ovCopy'),'Copy')});
