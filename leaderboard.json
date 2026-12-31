@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T17:56:28.311Z",
+ "updated": "2026-12-31T11:40:34.518Z",
  "blocked": [],
  "entries": [
   {
@@ -55,6 +55,12 @@
    "t": 1798306132,
    "name": "Captain Speedy Starfish 82",
    "cs": 1525
+  },
+  {
+   "code": "05ED-0261-UBR",
+   "t": 1798703632,
+   "name": "Captain Splashy Narwhal 77",
+   "cs": 2809
   }
  ]
 }
