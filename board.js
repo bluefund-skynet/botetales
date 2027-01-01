@@ -3,9 +3,9 @@
    Codes are passed between players by two public message relays (MQTT) and archived into leaderboard.json. */
 (function(root){
 'use strict';
-var BASE='botetales/cup3-5d93e808', MIN=100, MAX=30000; /* times in hundredths of a second */
+var BASE='botetales/cup4-349b90b7', MIN=100, MAX=30000; /* times in hundredths of a second */
 var RELAYS=root.BT_RELAYS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
-var OPEN=Date.parse('2026-12-26T10:00:00-05:00')/1000, CLOSE=Date.parse('2027-01-01T00:00:00-05:00')/1000;
+var OPEN=Date.parse('2027-01-01T06:00:00-05:00')/1000, CLOSE=Date.parse('2027-01-16T00:00:00-05:00')/1000; /* the second Captain's Cup: January 1 to the end of January 15, 2027 */
 var ADJ='Brave Salty Speedy Jolly Sunny Splashy Turbo Golden Cosmic Stormy Mighty Happy Lucky Rocket Breezy Sparkly Dizzy Bubbly Frosty Zippy Daring Merry Nimble Swift'.split(' ');
 var ANI='Otter Puffin Dolphin Narwhal Pelican Turtle Walrus Seahorse Starfish Lobster Seagull Beaver Whale Crab Octopus Penguin Seal Marlin Heron Loon Duck Frog Orca Moose'.split(' ');
 var NAMES=ADJ.length*ANI.length*90;

@@ -135,7 +135,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;color:#fff;z-ind
     <button class="go big" id="go" type="button">&#9654; Play now</button>
     <p class="small" style="margin:12px 0 0"><b>No sign-up.</b> Your time enters the Captain's Cup by itself.</p>
     <p class="cap"><span>You are <b id="capName"></b></span><button type="button" id="capNew">New name</button></p>
-    <p class="small" style="margin:8px 0 0">Four quick rounds. The fastest captain by midnight ET on New Year's Eve becomes a cartoon character in Bõte Tales, with a custom design and the artistic direction in their hands. Share with a fren after your race for 0.10 seconds off. <a href="../cup/" target="_top">How to win</a></p>
+    <p class="small" style="margin:8px 0 0">Four quick rounds. The Cup is back! The fastest captain by midnight ET on January 15 becomes a cartoon character in Bõte Tales, with a custom design and the artistic direction in their hands. Share with a fren after your race for 0.10 seconds off. <a href="../cup/" target="_top">How to win</a></p>
     <div class="lb"><h2>Top 5 captains <span id="lbTag"></span></h2><ol class="board" id="lb1"></ol></div>
     <p class="small" id="lbBeat" style="margin:8px 0 0"></p>
     <ul class="how">
@@ -169,7 +169,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;color:#fff;z-ind
 </div>
 <noscript>This game needs JavaScript. Head back to botetales.com for the stories.</noscript>
 
-<script src="../board.js?v=5"></script>
+<script src="../board.js?v=6"></script>
 <script>
 (function(){
 'use strict';
@@ -833,7 +833,7 @@ function boards(){
   BT.render(el('lb1'),TOP,capId);BT.render(el('lb2'),TOP,capId);
   el('lbTag').textContent=el('lbTag2').textContent=BT.label();
   var others=TOP.filter(function(e){return e.id!==capId});
-  el('lbBeat').textContent=BT.phase()==='practice'?'Practice times show until the Cup opens on December 26 at 10 am ET.':target();
+  el('lbBeat').textContent=BT.phase()==='practice'?'Practice times show until the Cup opens on January 1 at 6 am ET.':target();
   if(!el('over').hidden)overLine();
 }
 function link(){return 'https://botetales.com/play/?c='+makeCode(capId,finalCs)}
